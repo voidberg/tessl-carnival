@@ -44,12 +44,30 @@ Read `src/games/water-cannon/game.ts` first: it is the pattern to copy.
    `canvasFont(...)`. If the game needs a colour the theme lacks, use the closest
    theme colour and say so in the pull request. Adding a colour to
    `src/carnival/theme.ts` is its own change, never part of a game's.
-7. **Don't touch `src/games/index.ts`.** It finds every folder whose `game.ts`
+7. **Play sound through the shared sound module,** if the game has sound. Sound
+   is welcome, not required. Never create an `AudioContext` or use
+   `new Audio(...)`: sound played any other way ignores the mute button. The
+   logic functions only decide which notes to play and put them in the state;
+   `start` passes them to `playNote` from `src/carnival` and clears the list:
+
+   ```ts
+   // In the logic: no sound here, just the notes, so a test can check them.
+   export function hit(state: State): void {
+     state.score += 1;
+     state.notesToPlay.push('C5');
+   }
+
+   // In start's loop: the only place that plays them.
+   for (const note of state.notesToPlay) playNote(note);
+   state.notesToPlay = [];
+   ```
+
+8. **Don't touch `src/games/index.ts`.** It finds every folder whose `game.ts`
    has a default export, so the new game registers itself.
-8. **Test the logic** in `game.test.ts`: the starting state, scoring, how a round
-   ends, and any edge the README promises.
-9. **Write the README:** how to play, how scoring works and the files in the folder.
-10. **Run `npm run format`, then `npm run check`,** and fix anything it
+9. **Test the logic** in `game.test.ts`: the starting state, scoring, how a round
+   ends, any notes a move plays, and any edge the README promises.
+10. **Write the README:** how to play, how scoring works and the files in the folder.
+11. **Run `npm run format`, then `npm run check`,** and fix anything it
     reports. If you can open a browser, also run `npm run dev`, walk to the new
     booth and play a round.
 
