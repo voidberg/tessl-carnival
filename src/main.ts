@@ -1,5 +1,5 @@
 import './style.css';
-import { applyTheme, bestScore, type CarnivalGame } from './carnival';
+import { applyTheme, bestScore, isMuted, setMuted, type CarnivalGame } from './carnival';
 import { registry } from './games';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
@@ -13,6 +13,27 @@ let stop: (() => void) | undefined;
 function bestText(game: CarnivalGame): string {
   const best = bestScore(game.id);
   return best === undefined ? 'No scores yet' : `Best: ${best}`;
+}
+
+// One mute button for the whole carnival. It lives outside #app, so it stays
+// put on the midway and on every game page.
+function addMuteButton() {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'mute';
+  button.setAttribute('aria-label', 'Mute sound');
+  const show = () => {
+    const muted = isMuted();
+    button.textContent = muted ? '🔕' : '🔔';
+    button.setAttribute('aria-pressed', String(muted));
+    button.title = muted ? 'Sound is off' : 'Sound is on';
+  };
+  button.addEventListener('click', () => {
+    setMuted(!isMuted());
+    show();
+  });
+  show();
+  document.body.append(button);
 }
 
 function renderMidway() {
@@ -112,5 +133,6 @@ function route() {
   else renderMidway();
 }
 
+addMuteButton();
 window.addEventListener('hashchange', route);
 route();

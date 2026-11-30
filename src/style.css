@@ -272,3 +272,28 @@ kbd {
   cursor: crosshair;
   touch-action: none;
 }
+
+.mute {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1;
+  padding: 6px 10px;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mute[aria-pressed='true'] {
+  border-color: var(--color-muted);
+}
+
+.mute:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
