@@ -71,6 +71,7 @@ src/
     scores.ts             recordScore, bestScore, topScores
     prizes.ts             prize tiers
     theme.ts              colours, fonts and sizes
+    sound.ts              playNote, the mute setting and carols
   games/
     index.ts              finds every game folder and registers it
     water-cannon/         the finished game, and the pattern to copy
@@ -114,6 +115,12 @@ that `src/games/index.ts` finds.
    stays true to the code.
 7. **One game per change.** A change to one game stays inside its folder, even
    for a new game. Changes to `src/carnival/` are their own change.
+8. **Every game plays sound through the shared sound module.** Call `playNote`
+   from `src/carnival`. No game creates its own `AudioContext` or plays audio
+   files. Game logic decides which notes to play and puts them in the game's
+   state (for example a `notesToPlay` list); only `start` passes them to
+   `playNote` and clears the list. That way `game.test.ts` can check which
+   notes a move plays.
 
 ## Working on an issue
 
