@@ -1,0 +1,6 @@
+# Code review's rules. A pull request that changes them asks the owner for a
+# review. This only requests the review: to stop such a pull request merging
+# without it, main needs a branch rule with "Require review from Code Owners".
+/.tessl-code-review.yml @voidberg
+/review-lenses/ @voidberg
+/.github/CODEOWNERS @voidberg
