@@ -1,0 +1,5 @@
+# Code review's rules. A pull request that changes them asks the owner for a
+# review, so no pull request can loosen the review it is checked under.
+/.tessl-code-review.yml @voidberg
+/review-lenses/ @voidberg
+/.github/CODEOWNERS @voidberg
