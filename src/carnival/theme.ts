@@ -4,19 +4,27 @@
  */
 export const theme = {
   colors: {
-    background: '#1b1035',
-    surface: '#2a1a52',
-    text: '#fff8e7',
-    muted: '#b9a9d9',
-    accent: '#ffcc33',
-    danger: '#ff5a5f',
-    stripeA: '#e63946',
-    stripeB: '#fff8e7',
-    water: '#5ec8f2',
-    wood: '#8a5a3b',
+    // A clear winter night over a snowy village.
+    background: '#0e1a33',
+    surface: '#21385c',
+    text: '#f4f8ff',
+    muted: '#a9bdd8',
+    // Lantern gold, warm light against the cold.
+    accent: '#ffc845',
+    danger: '#ff6b5e',
+    // Red and wool white, like the stitching on an ie.
+    stripeA: '#c8102e',
+    stripeB: '#f8f3e6',
+    water: '#2a6a9a',
+    wood: '#8b5a36',
+    snow: '#fffaf0',
+    ice: '#cfe8f7',
+    pine: '#1e5a3f',
+    soot: '#57504a',
   },
   font: {
-    family: '"Trebuchet MS", "Segoe UI", system-ui, sans-serif',
+    family:
+      'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Trebuchet MS", "Segoe UI", system-ui, sans-serif',
     small: 14,
     body: 18,
     title: 32,
@@ -28,7 +36,7 @@ export const theme = {
   },
 } as const;
 
-/** Canvas font string, e.g. canvasFont('title') → 'bold 32px "Trebuchet MS", …'. */
+/** Canvas font string, e.g. canvasFont('title') → 'bold 32px ui-rounded, …'. */
 export function canvasFont(size: 'small' | 'body' | 'title', weight: 'normal' | 'bold' = 'normal') {
   return `${weight} ${theme.font[size]}px ${theme.font.family}`;
 }
