@@ -15,6 +15,7 @@ import {
   toTile,
   updateVisitor,
   walk,
+  type PropKind,
 } from './world';
 
 describe('layoutMidway', () => {
@@ -71,6 +72,20 @@ describe('layoutMidway', () => {
             taken.add(`${x},${y}`);
           }
         }
+      }
+    }
+  });
+
+  it('dresses the midway for winter, with snowmen, and no scenery on a path', () => {
+    const winter: readonly PropKind[] = ['fir', 'steaua', 'snowman'];
+    for (const count of [0, 1, 4, 9]) {
+      const map = layoutMidway(Array.from({ length: count }, (_, i) => `game-${i}`));
+      const kinds = new Set(map.props.map((p) => p.kind));
+      for (const kind of winter) expect(kinds.has(kind)).toBe(true);
+      for (const prop of map.props.filter((p) => winter.includes(p.kind))) {
+        expect(map.ground[prop.y * map.width + prop.x], `${prop.kind} at ${prop.x},${prop.y}`).toBe(
+          'grass',
+        );
       }
     }
   });

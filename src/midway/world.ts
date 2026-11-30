@@ -45,8 +45,9 @@ export type PropKind =
   | 'cart'
   | 'ticket-booth'
   | 'bench'
-  | 'planter'
-  | 'balloons'
+  | 'fir'
+  | 'steaua'
+  | 'snowman'
   | 'bunting-pole'
   | 'billboard';
 
@@ -143,10 +144,11 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
   add('big-top', AVENUE_X - 1, 1, 4, 4);
   add('peaked-tent', 15, 1, 4, 3, 0);
   add('round-tent', 19, 1, 4, 4, 1);
-  add('planter', 5, 5);
-  add('planter', 9, 5);
-  add('planter', 14, 5);
-  add('balloons', 18, 5);
+  add('fir', 5, 5);
+  add('fir', 9, 5);
+  add('fir', 14, 5);
+  add('snowman', 16, 5);
+  add('steaua', 18, 5);
 
   const booths: BoothSlot[] = [];
   for (let index = 0; index < rows * 2; index++) {
@@ -187,8 +189,8 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
   add('wagon', 2, side + 2, 3, 1, 1);
   add('cart', 6, side, 1, 1, 0);
   add('bench', 5, side + 3);
-  add('balloons', 1, side + 4);
-  add('planter', 6, side + 5);
+  add('steaua', 1, side + 4);
+  add('fir', 6, side + 5);
   add('peaked-tent', 18, side, 4, 3, 1);
   add('cart', 17, side + 4, 1, 1, 1);
   add('cart', 21, side + 4, 1, 1, 2);
@@ -196,11 +198,11 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
   // Each extra row of booths gets a little more scenery beside it.
   for (let band = 2; band < rows; band++) {
     const y = side + band * ROW_SPACING;
-    add('planter', 2, y);
+    add('fir', 2, y);
     add('bench', 4, y + 1);
-    add('balloons', 6, y + 2);
+    add('steaua', 6, y + 2);
     add('cart', 18, y + 1, 1, 1, band % CART_KINDS.length);
-    add('planter', 21, y);
+    add('fir', 21, y);
     add('bench', 20, y + 2);
   }
 
@@ -209,9 +211,10 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
   add('cart', 7, entrance + 1, 1, 1, 3);
   add('ticket-booth', AVENUE_X - 2, height - 2);
   add('carousel', 17, entrance, 4, 4);
-  add('balloons', 22, entrance + 4);
-  add('planter', 15, entrance);
-  add('planter', 1, height - 2);
+  add('steaua', 22, entrance + 4);
+  add('fir', 15, entrance);
+  add('fir', 1, height - 2);
+  add('snowman', 6, height - 2);
 
   return {
     width,

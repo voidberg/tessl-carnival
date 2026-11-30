@@ -480,6 +480,30 @@ function ringFlags(ctx: Ctx, c: Pt, r: number, z: number, t: number, count = 14)
   flags(ctx, points, t, 3.5);
 }
 
+/** Snow lying on the top of a dome roof, with an uneven lower edge. */
+function snowCap(ctx: Ctx, c: Pt, r: number, z: number, h: number) {
+  // A point on the dome's curved profile, `u` of the way from the apex to the rim.
+  const onDome = (angle: number, u: number) => {
+    const radius = 2 * u * (1 - u) * 0.92 * r + u * u * r;
+    const height = (1 - u) * (1 - u) * (z + h) + 2 * u * (1 - u) * (z + h * 0.6) + u * u * z;
+    return rimPoint(c, radius, angle, height);
+  };
+  const apex: Pt = [c[0], c[1] - z - h - 1.5];
+  const edge = (depth: number) => {
+    const points: Pt[] = [apex];
+    for (let i = 0; i <= 16; i++) points.push(onDome((i / 16) * Math.PI, depth + (i % 2) * 0.07));
+    return points;
+  };
+  poly(ctx, edge(0.33), palette.snowShade);
+  poly(ctx, edge(0.28), palette.hedgeSnow);
+}
+
+/** A soft pool of warm light on the ground in front of a lit door or window. */
+function lampGlow(ctx: Ctx, p: Pt, size: number) {
+  oval(ctx, p[0], p[1], size, size * 0.45, palette.glow);
+  oval(ctx, p[0], p[1], size * 0.6, size * 0.27, palette.glow);
+}
+
 function knob(ctx: Ctx, x: number, y: number) {
   oval(ctx, x, y, 3, 3, palette.gold);
   oval(ctx, x - 1, y - 1, 1.2, 1.2, palette.cream);
@@ -504,16 +528,27 @@ function roundTent(
   for (let i = 0; i <= 6; i++)
     door.push(rimPoint(c, r, lerp(Math.PI / 2 - 0.24, Math.PI / 2 + 0.24, i / 6), 0));
   const top = rimPoint(c, r, Math.PI / 2, wall * 0.85);
+  const doorway: Pt[] = [
+    ...door,
+    [door[6][0], top[1] + 6],
+    [top[0], top[1]],
+    [door[0][0], top[1] + 6],
+  ];
+  poly(ctx, doorway, palette.lampDeep);
   poly(
     ctx,
-    [...door, [door[6][0], top[1] + 6], [top[0], top[1]], [door[0][0], top[1] + 6]],
-    palette.opening,
+    doorway.map(
+      ([x, y]) => [lerp(top[0], x, 0.6), lerp((top[1] + door[3][1]) / 2, y, 0.6)] as const,
+    ),
+    palette.lamp,
   );
+  lampGlow(ctx, door[3], r * 10);
   stroke(ctx, [door[0], [door[0][0] + 2, top[1] + 8], [top[0], top[1]]], palette.gold, 2);
   stroke(ctx, [door[6], [door[6][0] - 2, top[1] + 8], [top[0], top[1]]], palette.gold, 2);
 
   scallopRing(ctx, c, r * 1.02, wall, 10, 3, [colors.a, colors.b]);
   dome(ctx, c, r * 1.12, wall, roof, colors);
+  snowCap(ctx, c, r * 1.12, wall, roof);
   scallopRing(ctx, c, r * 1.12, wall, 12, 4, [colors.a, colors.b]);
   ringFlags(ctx, c, r * 1.05, wall + 2, t);
   const apex = c[1] - wall - roof;
@@ -685,7 +720,18 @@ function peakedTent(ctx: Ctx, prop: Prop, t: number) {
     at(x1, ym, wall * 0.95),
     at(x1, ym + 0.2, wall * 0.8),
   ];
-  poly(ctx, door, palette.opening);
+  poly(ctx, door, palette.lampDeep);
+  poly(
+    ctx,
+    [
+      at(x1, ym + 0.2, 0),
+      at(x1, ym - 0.2, 0),
+      at(x1, ym - 0.1, wall * 0.7),
+      at(x1, ym + 0.1, wall * 0.7),
+    ],
+    palette.lamp,
+  );
+  lampGlow(ctx, at(x1 + 0.3, ym), 16);
   stroke(ctx, [door[0], door[4], door[3]], palette.gold, 1.6);
   stroke(ctx, [door[1], door[2], door[3]], palette.gold, 1.6);
 
@@ -714,6 +760,25 @@ function peakedTent(ctx: Ctx, prop: Prop, t: number) {
       at(x1 + 0.1, y1 + eave, wall - 5),
     ],
     colors.aShade,
+  );
+  // Snow lying along the ridge, a little way down the front of the roof.
+  const slope = (x: number, s: number) =>
+    at(x, lerp(ym, y1 + eave, s), lerp(wall + roof, wall - 3, s));
+  const drifts: Pt[] = [at(x0 - 0.1, ym, wall + roof + 2), at(x1 + 0.1, ym, wall + roof + 2)];
+  for (let i = 0; i <= 12; i++) {
+    const sx = lerp(x1 + 0.1, x0 - 0.1, i / 12);
+    drifts.push(slope(sx, 0.24 + (i % 2) * 0.08 + hash(i, prop.x) * 0.04));
+  }
+  poly(ctx, drifts, palette.hedgeSnow);
+  poly(
+    ctx,
+    [
+      at(x1 + 0.1, ym, wall + roof + 2),
+      slope(x1 + 0.1, 0.24),
+      slope(x1 + 0.1, 0.18),
+      at(x1 + 0.1, ym, wall + roof),
+    ],
+    palette.snowShade,
   );
   scallops(ctx, { x: x0 - 0.1, y: y1 + eave }, { x: x1 + 0.1, y: y1 + eave }, wall - 3, 12, 3, [
     colors.a,
@@ -1013,8 +1078,19 @@ function ticketBooth(ctx: Ctx, prop: Prop) {
       at(x + 0.55, y + 0.7, 20),
       at(x + 0.15, y + 0.7, 20),
     ],
-    palette.opening,
+    palette.lampDeep,
   );
+  poly(
+    ctx,
+    [
+      at(x + 0.2, y + 0.7, 11),
+      at(x + 0.5, y + 0.7, 11),
+      at(x + 0.5, y + 0.7, 19),
+      at(x + 0.2, y + 0.7, 19),
+    ],
+    palette.lamp,
+  );
+  lampGlow(ctx, at(x + 0.35, y + 1.05), 14);
   for (let i = 0; i < 6; i++) {
     const xa = lerp(x - 0.05, x + 0.75, i / 6);
     const xb = lerp(x - 0.05, x + 0.75, (i + 1) / 6);
@@ -1025,6 +1101,18 @@ function ticketBooth(ctx: Ctx, prop: Prop) {
     );
   }
   box(ctx, x - 0.05, y - 0.05, 0.8, 0.8, 26, 3, palette.blue, palette.blueShade, palette.blueShade);
+  box(
+    ctx,
+    x - 0.03,
+    y - 0.03,
+    0.76,
+    0.76,
+    29,
+    2,
+    palette.hedgeSnow,
+    palette.snowLight,
+    palette.snowShade,
+  );
   onPlane(ctx, at(x + 0.35, y + 0.35, 38), () =>
     signBoard(ctx, 'TICKETS', 28, 9, { board: palette.gold, edge: palette.red, text: palette.red }),
   );
@@ -1037,67 +1125,202 @@ function bench(ctx: Ctx, prop: Prop) {
     box(ctx, lx, y + 0.05, 0.05, 0.2, 0, 6, palette.woodDark, palette.woodDark, palette.woodDark);
   box(ctx, x, y, 0.76, 0.26, 6, 2, palette.woodLight, palette.wood, palette.woodDark);
   box(ctx, x, y - 0.02, 0.76, 0.06, 8, 7, palette.woodLight, palette.wood, palette.woodDark);
-}
-
-function planter(ctx: Ctx, prop: Prop) {
-  const c = at(prop.x + 0.5, prop.y + 0.5);
-  oval(ctx, c[0] + 3, c[1] + 1, 10, 4, palette.shadow);
+  // A cap of snow on the backrest and the seat.
   box(
     ctx,
-    prop.x + 0.28,
-    prop.y + 0.28,
-    0.44,
-    0.44,
-    0,
+    x,
+    y - 0.03,
+    0.76,
+    0.08,
+    15,
+    1.5,
+    palette.hedgeSnow,
+    palette.snowLight,
+    palette.snowShade,
+  );
+  box(
+    ctx,
+    x + 0.02,
+    y + 0.06,
+    0.72,
+    0.18,
     8,
-    palette.creamShade,
-    palette.cream,
-    palette.creamShade,
+    1.5,
+    palette.hedgeSnow,
+    palette.snowLight,
+    palette.snowShade,
   );
-  oval(ctx, c[0] - 3, c[1] - 13, 5, 5, palette.hedge);
-  oval(ctx, c[0] + 3, c[1] - 13, 5, 5, palette.hedgeDark);
-  oval(ctx, c[0], c[1] - 17, 5, 5, palette.hedgeLight);
-  oval(ctx, c[0], c[1] - 20, 3.5, 1.8, palette.hedgeSnow);
 }
 
-function balloons(ctx: Ctx, prop: Prop, t: number) {
-  const c = at(prop.x + 0.5, prop.y + 0.5);
-  oval(ctx, c[0] + 2, c[1] + 1, 5, 2, palette.shadow);
-  box(
+/** A young fir tree, a brad, with snow on its boughs and folk ornaments. */
+function fir(ctx: Ctx, prop: Prop) {
+  const [px, py] = at(prop.x + 0.5, prop.y + 0.5);
+  oval(ctx, px + 3, py + 1, 10, 4, palette.shadow);
+  poly(
     ctx,
-    prop.x + 0.42,
-    prop.y + 0.42,
-    0.16,
-    0.16,
-    0,
-    4,
-    palette.blue,
-    palette.blueShade,
-    palette.blueShade,
+    [
+      [px - 1.5, py],
+      [px + 1.5, py],
+      [px + 1.5, py - 6],
+      [px - 1.5, py - 6],
+    ],
+    palette.woodDark,
   );
-  for (let i = 0; i < 3; i++) {
-    const bob = Math.sin(t * 1.8 + i + prop.x) * 1.5;
-    const bx = c[0] - 6 + i * 6;
-    const by = c[1] - 40 - (i === 1 ? 7 : 0) + bob;
-    const color = palette.balloons[(i + prop.x) % palette.balloons.length];
-    ctx.strokeStyle = palette.metalShade;
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.moveTo(c[0], c[1] - 4);
-    ctx.quadraticCurveTo(bx, by + 18, bx, by + 7);
-    ctx.stroke();
-    oval(ctx, bx, by, 5, 6.5, color);
-    oval(ctx, bx - 1.8, by - 2.5, 1.4, 2, 'rgba(255,255,255,0.6)');
+  // Three tiers of boughs, each with snow along its top.
+  const tiers = [
+    { base: 6, top: 20, half: 10 },
+    { base: 14, top: 27, half: 8 },
+    { base: 21, top: 34, half: 6 },
+  ];
+  for (const { base, top, half } of tiers) {
     poly(
       ctx,
       [
-        [bx - 1, by + 7],
-        [bx + 1, by + 7],
-        [bx, by + 6],
+        [px - half, py - base],
+        [px, py - top],
+        [px + half, py - base],
       ],
-      color,
+      palette.hedgeDark,
     );
+    poly(
+      ctx,
+      [
+        [px - half, py - base],
+        [px, py - top],
+        [px, py - base + 1],
+      ],
+      palette.hedge,
+    );
+    poly(
+      ctx,
+      [
+        [px - half * 0.45, py - lerp(base, top, 0.55)],
+        [px, py - top],
+        [px + half * 0.45, py - lerp(base, top, 0.55)],
+        [px, py - lerp(base, top, 0.62)],
+      ],
+      palette.hedgeSnow,
+    );
+    oval(ctx, px - half * 0.8, py - base - 0.5, 2.6, 1.2, palette.hedgeSnow);
+    oval(ctx, px + half * 0.7, py - base - 0.5, 2.2, 1.1, palette.snowLight);
   }
+  const ornaments: Pt[] = [
+    [px - 5, py - 9],
+    [px + 4, py - 12],
+    [px - 2, py - 18],
+    [px + 3, py - 23],
+  ];
+  ornaments.forEach(([ox, oy], i) => {
+    const color = palette.ornaments[(i + prop.x + prop.y) % palette.ornaments.length];
+    oval(ctx, ox, oy, 1.6, 1.6, color);
+  });
+}
+
+/** The Steaua: the carolers' paper star on a pole, turning slowly, with ribbons. */
+function steaua(ctx: Ctx, prop: Prop, t: number) {
+  const c = at(prop.x + 0.5, prop.y + 0.5);
+  oval(ctx, c[0] + 2, c[1] + 1, 5, 2, palette.shadow);
+  const sx = c[0];
+  const sy = c[1] - 44;
+  stroke(
+    ctx,
+    [
+      [c[0], c[1]],
+      [sx, sy],
+    ],
+    palette.woodDark,
+    1.8,
+  );
+
+  // Ribbons hang from under the star and flutter.
+  for (let i = 0; i < 4; i++) {
+    const spread = (i - 1.5) * 2.4;
+    const sway = Math.sin(t * 2.2 + i * 1.3 + prop.x) * 2.5;
+    ctx.strokeStyle = palette.ribbons[i % palette.ribbons.length];
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(sx + spread, sy + 6);
+    ctx.quadraticCurveTo(sx + spread * 1.6 - sway, sy + 13, sx + spread * 1.4 + sway, sy + 20);
+    ctx.stroke();
+  }
+
+  // Spinning on the pole, the star narrows as it turns edge-on.
+  const turn = Math.cos(t * 0.8 + prop.x);
+  const squash = Math.max(0.2, Math.abs(turn));
+  const facing = turn >= 0;
+  const star = (outer: number, inner: number, points: number, color: string) => {
+    const vertices: Pt[] = [];
+    for (let i = 0; i < points * 2; i++) {
+      const angle = -Math.PI / 2 + (i / (points * 2)) * Math.PI * 2;
+      const r = i % 2 === 0 ? outer : inner;
+      vertices.push([sx + Math.cos(angle) * r * squash, sy + Math.sin(angle) * r]);
+    }
+    poly(ctx, vertices, color);
+  };
+  star(11, 6.5, 8, facing ? palette.gold : palette.goldShade);
+  star(7.5, 4.5, 8, facing ? palette.red : palette.redShade);
+  oval(ctx, sx, sy, 3.4 * squash, 3.4, palette.cream);
+  oval(ctx, sx, sy, 1.6 * squash, 1.6, palette.gold);
+}
+
+/** A snowman, an om de zăpadă, in a căciulă with a carrot nose. */
+function snowman(ctx: Ctx, prop: Prop) {
+  const [px, py] = at(prop.x + 0.5, prop.y + 0.5);
+  oval(ctx, px + 3, py + 1, 10, 4, palette.shadow);
+  oval(ctx, px, py - 6, 8, 7, palette.snowShade);
+  oval(ctx, px - 1, py - 7, 7, 6, palette.hedgeSnow);
+  oval(ctx, px, py - 17, 6, 5.5, palette.snowShade);
+  oval(ctx, px - 0.8, py - 17.6, 5.2, 4.8, palette.hedgeSnow);
+  oval(ctx, px, py - 26, 4.6, 4.4, palette.snowShade);
+  oval(ctx, px - 0.6, py - 26.4, 4, 3.8, palette.hedgeSnow);
+  // A red scarf, coal buttons and eyes.
+  poly(
+    ctx,
+    [
+      [px - 4.4, py - 22.5],
+      [px + 4.4, py - 22.5],
+      [px + 4, py - 20.5],
+      [px - 4, py - 20.5],
+    ],
+    palette.red,
+  );
+  poly(
+    ctx,
+    [
+      [px + 1.5, py - 21],
+      [px + 3.5, py - 21],
+      [px + 4, py - 15],
+      [px + 2.2, py - 15],
+    ],
+    palette.redShade,
+  );
+  for (const by of [py - 18, py - 14, py - 8]) oval(ctx, px - 1, by, 0.9, 0.9, palette.ink);
+  oval(ctx, px - 2.2, py - 27.2, 0.8, 0.8, palette.ink);
+  oval(ctx, px + 1.2, py - 27.2, 0.8, 0.8, palette.ink);
+  poly(
+    ctx,
+    [
+      [px - 0.6, py - 26.2],
+      [px - 0.6, py - 24.8],
+      [px + 5, py - 25.2],
+    ],
+    palette.carrot,
+  );
+  // The căciulă: a tall lambswool hat, a little wider at the top.
+  poly(
+    ctx,
+    [
+      [px - 4, py - 29.5],
+      [px + 4, py - 29.5],
+      [px + 4.6, py - 37],
+      [px - 3.6, py - 37.5],
+    ],
+    palette.caciula,
+  );
+  oval(ctx, px + 0.5, py - 37.2, 4.1, 1.6, palette.caciula);
+  oval(ctx, px, py - 29.5, 4.4, 1.4, palette.caciula);
+  oval(ctx, px - 0.5, py - 38, 2.6, 0.9, palette.hedgeSnow);
 }
 
 /** How high a billboard's sign stands, to the bottom of its board. */
@@ -1412,7 +1635,7 @@ function booth(ctx: Ctx, slot: BoothSlot, name: string, t: number, glow: boolean
       for (let i = 0; i < 4; i++) {
         const p = at(lerp(a.x, b.x, (i + 0.5) / 4), lerp(a.y, b.y, (i + 0.5) / 4), 13);
         const hop = Math.sin(t * 2 + i + slot.index + side) > 0.9 ? 1.5 : 0;
-        const color = palette.balloons[(i + side + slot.index) % palette.balloons.length];
+        const color = palette.prizes[(i + side + slot.index) % palette.prizes.length];
         oval(ctx, p[0], p[1] - hop, 2.6, 2.6, color);
         oval(ctx, p[0] - 1.6, p[1] - 2.4 - hop, 1, 1, color);
         oval(ctx, p[0] + 1.6, p[1] - 2.4 - hop, 1, 1, color);
@@ -1564,8 +1787,9 @@ const PROP_HEIGHTS: Record<Prop['kind'], number> = {
   cart: 50,
   'ticket-booth': 46,
   bench: 16,
-  planter: 22,
-  balloons: 52,
+  fir: 36,
+  steaua: 56,
+  snowman: 40,
   'bunting-pole': 0,
   billboard: BILLBOARD_HEIGHT + 40,
 };
@@ -1711,19 +1935,23 @@ export interface Floater {
   color: string;
 }
 
-/** Balloons someone let go of, drifting up into the sky. */
+/** Paper sky lanterns, lit from inside, drifting up into the night. */
 export function drawFloaters(ctx: Ctx, floaters: readonly Floater[]) {
   for (const f of floaters) {
     ctx.globalAlpha = Math.max(0, Math.min(1, 6 - f.age));
-    const sway = Math.sin(f.age * 2) * 3;
-    ctx.strokeStyle = palette.metalShade;
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.moveTo(f.x + sway, f.y + 7);
-    ctx.quadraticCurveTo(f.x + sway - 3, f.y + 13, f.x + sway, f.y + 18);
-    ctx.stroke();
-    oval(ctx, f.x + sway, f.y, 5, 6.5, f.color);
-    oval(ctx, f.x + sway - 1.8, f.y - 2.5, 1.4, 2, 'rgba(255,255,255,0.6)');
+    const x = f.x + Math.sin(f.age * 2) * 3;
+    oval(ctx, x, f.y, 9, 9, palette.glow);
+    poly(
+      ctx,
+      [
+        [x - 4, f.y - 6],
+        [x + 4, f.y - 6],
+        [x + 3, f.y + 6],
+        [x - 3, f.y + 6],
+      ],
+      f.color,
+    );
+    oval(ctx, x, f.y + 3, 2.2, 2.6, palette.lamp);
   }
   ctx.globalAlpha = 1;
 }
@@ -1762,10 +1990,12 @@ export function drawProp(ctx: Ctx, prop: Prop, t: number) {
       return ticketBooth(ctx, prop);
     case 'bench':
       return bench(ctx, prop);
-    case 'planter':
-      return planter(ctx, prop);
-    case 'balloons':
-      return balloons(ctx, prop, t);
+    case 'fir':
+      return fir(ctx, prop);
+    case 'steaua':
+      return steaua(ctx, prop, t);
+    case 'snowman':
+      return snowman(ctx, prop);
     case 'bunting-pole':
       return buntingPole(ctx, prop);
     case 'billboard':

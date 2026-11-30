@@ -234,7 +234,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
         x: p.x,
         y: p.y - 24,
         age: 0,
-        color: palette.balloons[Math.floor(Math.random() * palette.balloons.length)],
+        color: palette.lanterns[Math.floor(Math.random() * palette.lanterns.length)],
       });
     }
     for (const f of floaters) {
