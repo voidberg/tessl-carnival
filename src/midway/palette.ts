@@ -20,6 +20,8 @@ export const palette = {
   snowShade: '#c4d2e1',
   snowEdge: '#adbfd3',
   snowLight: '#eef3f9',
+  // Falling flakes.
+  flake: colors.snow,
   // Trodden, packed snow: a little darker and warmer than the fresh snow.
   path: '#d9cfbf',
   pathShade: '#c4b8a4',

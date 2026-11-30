@@ -24,6 +24,7 @@ import {
   type Floater,
   type GroundLayer,
 } from './render';
+import { createSnow, flakeX, updateSnow } from './snow';
 import {
   boothInReach,
   createVisitors,
@@ -139,6 +140,8 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
+  // A fixed set of flakes, reused as they fall out of the view.
+  const snow = createSnow(view, calm, Math.random);
 
   const play = (booth: BoothSlot | undefined) => {
     if (!booth?.gameId) return;
@@ -378,6 +381,22 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     drawBunting(ctx, map, t, visible);
     drawFloaters(ctx, floaters);
 
+    // Snow falls over the view, not the map, so it stays put as you walk.
+    ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, 0, 0);
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = palette.flake;
+    ctx.beginPath();
+    for (const flake of snow) {
+      ctx.rect(
+        flakeX(flake, view) - flake.size / 2,
+        flake.y - flake.size / 2,
+        flake.size,
+        flake.size,
+      );
+    }
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
     // The prompt over the booth in reach, at full resolution.
     if (inReach?.gameId) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -429,6 +448,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     }
 
     updateFloaters(dt);
+    updateSnow(snow, view, dt, Math.random);
     updateCamera(dt);
     draw(time / 1000);
     frame = requestAnimationFrame(loop);
