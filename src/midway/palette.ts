@@ -55,11 +55,23 @@ export const palette = {
   closed: '#a99cc4',
   closedShade: '#8a7daa',
   white: '#ffffff',
+  // Warm lamplight in tent doors and windows, against the cold.
+  lamp: '#ffe3a1',
+  lampDeep: '#f6a93b',
+  glow: 'rgba(255, 200, 69, 0.22)',
+  // A snowman's carrot nose and lambswool căciulă.
+  carrot: '#f08a24',
+  caciula: colors.soot,
 
   skins: ['#f1c27d', '#c68642', '#8d5524', '#e0ac69', '#ffdbac'],
   hairs: ['#3b2219', '#1b1035', '#a55728', '#e6c35c', '#6b4429'],
   shirts: [colors.water, '#7bd389', '#b48ee0', colors.danger, '#2b8ccc', colors.stripeB],
   pants: ['#2d3a6b', '#3b2a4f', '#5a4a3a'],
   bunting: [colors.stripeA, colors.accent, '#2b8ccc', colors.stripeB],
-  balloons: [colors.stripeA, colors.accent, '#2b8ccc', colors.water, '#f59ac0'],
+  prizes: [colors.stripeA, colors.accent, '#2b8ccc', colors.water, '#f59ac0'],
+  // The Steaua's ribbons, and the folk ornaments on the fir trees.
+  ribbons: [colors.stripeA, colors.accent, '#2b8ccc', colors.stripeB],
+  ornaments: [colors.stripeA, colors.accent],
+  // Paper lanterns drifting up into the sky.
+  lanterns: [colors.stripeA, colors.accent, '#e0a91c'],
 } as const;
