@@ -62,6 +62,15 @@ export const palette = {
   // A snowman's carrot nose and lambswool căciulă.
   carrot: '#f08a24',
   caciula: colors.soot,
+  // The winter food carts: a chestnut brazier, gingerbread hearts and tea.
+  soot: colors.soot,
+  ember: '#ff7a3d',
+  chestnut: '#5e3220',
+  chestnutLight: '#8a4f2e',
+  smoke: '#eef1f6',
+  gingerbread: '#a8642f',
+  icing: colors.snow,
+  tea: '#a8541e',
 
   skins: ['#f1c27d', '#c68642', '#8d5524', '#e0ac69', '#ffdbac'],
   hairs: ['#3b2219', '#1b1035', '#a55728', '#e6c35c', '#6b4429'],

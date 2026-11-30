@@ -944,6 +944,32 @@ function person(
   }
 }
 
+/** A heart, its point down, centred near (x, y). */
+function heart(ctx: Ctx, x: number, y: number, r: number, color: string) {
+  oval(ctx, x - r * 0.5, y - r * 0.35, r * 0.6, r * 0.6, color);
+  oval(ctx, x + r * 0.5, y - r * 0.35, r * 0.6, r * 0.6, color);
+  poly(
+    ctx,
+    [
+      [x - r * 1.05, y - 0.2 * r],
+      [x + r * 1.05, y - 0.2 * r],
+      [x, y + r],
+    ],
+    color,
+  );
+}
+
+/** A wisp of smoke or steam rising `height` pixels from (x, y), drifting with time. */
+function smoke(ctx: Ctx, x: number, y: number, t: number, height: number) {
+  for (let i = 0; i < 4; i++) {
+    const rise = (t * 0.6 + i / 4) % 1;
+    const drift = Math.sin(t * 2 + i * 1.9) * 1.5 + rise * 2;
+    ctx.globalAlpha = 1 - rise;
+    oval(ctx, x + drift, y - rise * height, 1.5 + rise * 2, 1.2 + rise * 1.5, palette.smoke);
+  }
+  ctx.globalAlpha = 1;
+}
+
 function cart(ctx: Ctx, prop: Prop, t: number) {
   const kind = prop.variant % CART_KINDS.length;
   const x = prop.x + 0.18;
@@ -960,102 +986,180 @@ function cart(ctx: Ctx, prop: Prop, t: number) {
     kind === 0
       ? { top: palette.cream, left: palette.red, right: palette.redShade }
       : kind === 1
-        ? { top: palette.cream, left: palette.pink, right: palette.pinkShade }
-        : { top: palette.cream, left: palette.blue, right: palette.blueShade };
+        ? { top: palette.cream, left: palette.gold, right: palette.goldShade }
+        : kind === 2
+          ? { top: palette.cream, left: palette.red, right: palette.redShade }
+          : { top: palette.cream, left: palette.blue, right: palette.blueShade };
   box(ctx, x, y, w, d, 5, 14, body.top, body.left, body.right);
   stripedWall(ctx, { x, y: y + d }, { x: x + w, y: y + d }, 9, 3, 6, [palette.cream, body.left]);
   const wheelAt = at(x + w * 0.3, y + d + 0.02, 5);
   wheel(ctx, wheelAt[0], wheelAt[1], 5);
   const top = at(x + w / 2, y + d / 2, 19);
+  const [cx, cy] = top;
 
   if (kind === 0) {
-    box(
-      ctx,
-      x + 0.06,
-      y + 0.06,
-      w - 0.12,
-      d - 0.12,
-      19,
-      10,
-      'rgba(255,255,255,0.35)',
-      'rgba(255,255,255,0.45)',
-      'rgba(255,255,255,0.3)',
-    );
-    for (let i = 0; i < 9; i++)
-      oval(
-        ctx,
-        top[0] - 8 + (i % 5) * 4,
-        top[1] - 3 - Math.floor(i / 5) * 3 - (i % 2),
-        2,
-        2,
-        palette.cream,
-      );
-    box(ctx, x, y, w, d, 29, 2, palette.red, palette.red, palette.redShade);
-  } else if (kind === 1) {
-    for (let i = 0; i < 3; i++) {
-      const sx = top[0] - 7 + i * 7;
-      const bob = Math.sin(t * 2 + i) * 0.5;
+    // A brazier of roasting chestnuts.
+    for (const side of [-1, 1])
       stroke(
         ctx,
         [
-          [sx, top[1]],
-          [sx, top[1] - 9],
+          [cx + side * 5, cy],
+          [cx + side * 7, cy - 5],
         ],
-        palette.cream,
-        1,
+        palette.soot,
+        1.2,
       );
-      oval(ctx, sx, top[1] - 13 + bob, 4.5, 4.5, palette.pink);
-      oval(ctx, sx - 1.5, top[1] - 14.5 + bob, 1.8, 1.8, palette.cream);
-    }
-  } else if (kind === 2) {
-    stroke(ctx, [top, [top[0], top[1] - 22]], palette.metalShade, 1.2);
-    dome(ctx, [top[0], top[1] - 18], 0.75, 0, 9, BLUE, 0, 10);
-    for (let i = 0; i < 3; i++)
+    poly(
+      ctx,
+      [
+        [cx - 9, cy - 9],
+        [cx + 9, cy - 9],
+        [cx + 6, cy - 4],
+        [cx - 6, cy - 4],
+      ],
+      palette.soot,
+    );
+    oval(ctx, cx, cy - 9, 9, 2.5, palette.ember);
+    for (let i = 0; i < 7; i++)
       oval(
         ctx,
-        top[0] - 6 + i * 6,
-        top[1] - 2,
-        2.5,
-        2.5,
-        [palette.pink, palette.cream, palette.woodLight][i],
+        cx - 6 + (i % 4) * 4 + Math.floor(i / 4) * 2,
+        cy - 9.5 - Math.floor(i / 4) * 1.5,
+        1.8,
+        1.4,
+        i % 2 ? palette.chestnut : palette.chestnutLight,
       );
-  } else {
-    // A giant drink on the roof.
-    const [cx, cy] = top;
-    poly(
-      ctx,
-      [
-        [cx - 5, cy],
-        [cx + 5, cy],
-        [cx + 7, cy - 16],
-        [cx - 7, cy - 16],
-      ],
-      palette.red,
-    );
-    poly(
-      ctx,
-      [
-        [cx - 5.5, cy - 6],
-        [cx + 5.5, cy - 6],
-        [cx + 6, cy - 10],
-        [cx - 6, cy - 10],
-      ],
-      palette.cream,
-    );
-    oval(ctx, cx, cy - 16, 7, 2, palette.cream);
+    smoke(ctx, cx, cy - 11, t, 12);
+  } else if (kind === 1) {
+    // Chimney cakes turning on spits.
+    for (const side of [-1, 1])
+      stroke(
+        ctx,
+        [
+          [cx + side * 10, cy],
+          [cx + side * 10, cy - 15],
+        ],
+        palette.woodDark,
+        1.4,
+      );
+    for (let row = 0; row < 2; row++) {
+      const ry = cy - 6 - row * 7;
+      stroke(
+        ctx,
+        [
+          [cx - 11, ry],
+          [cx + 11, ry],
+        ],
+        palette.metalShade,
+        1,
+      );
+      oval(ctx, cx, ry, 7, 2.6, palette.goldShade);
+      // The spiral of dough slides along as the cake turns.
+      const turn = (t * 6 + row * 1.5) % 3;
+      for (let k = -2; k <= 2; k++) {
+        const sx = cx + k * 3 + turn - 1.5;
+        if (Math.abs(sx - cx) > 5.5) continue;
+        stroke(
+          ctx,
+          [
+            [sx - 0.8, ry + 2],
+            [sx + 0.8, ry - 2],
+          ],
+          palette.woodLight,
+          1,
+        );
+      }
+      oval(ctx, cx - 3 + turn, ry - 1.2, 0.6, 0.6, palette.cream);
+    }
+  } else if (kind === 2) {
+    // Gingerbread hearts hanging from a little frame.
+    for (const side of [-1, 1])
+      stroke(
+        ctx,
+        [
+          [cx + side * 10, cy],
+          [cx + side * 10, cy - 18],
+        ],
+        palette.woodDark,
+        1.4,
+      );
     stroke(
       ctx,
       [
-        [cx + 1, cy - 16],
-        [cx + 4, cy - 24],
+        [cx - 11, cy - 18],
+        [cx + 11, cy - 18],
       ],
-      palette.cream,
-      1.5,
+      palette.woodDark,
+      1.4,
     );
+    for (let i = 0; i < 3; i++) {
+      const hx = cx - 6 + i * 6;
+      const sway = Math.sin(t * 1.8 + i * 1.7) * 1;
+      const hy = cy - 9 - (i % 2) * 2;
+      stroke(
+        ctx,
+        [
+          [hx, cy - 18],
+          [hx + sway, hy - 2],
+        ],
+        palette.cream,
+        0.6,
+      );
+      heart(ctx, hx + sway, hy, 2.6, palette.gingerbread);
+      stroke(
+        ctx,
+        [
+          [hx + sway - 1.2, hy],
+          [hx + sway + 1.2, hy],
+        ],
+        palette.icing,
+        0.6,
+      );
+    }
+  } else {
+    // A steaming brass samovar, with two cups beside it.
+    poly(
+      ctx,
+      [
+        [cx - 4, cy],
+        [cx + 4, cy],
+        [cx + 2, cy - 3],
+        [cx - 2, cy - 3],
+      ],
+      palette.goldShade,
+    );
+    oval(ctx, cx, cy - 9, 6, 7, palette.goldShade);
+    oval(ctx, cx - 1.5, cy - 10, 3.5, 5, palette.gold);
+    poly(
+      ctx,
+      [
+        [cx - 3, cy - 15],
+        [cx + 3, cy - 15],
+        [cx + 2, cy - 18],
+        [cx - 2, cy - 18],
+      ],
+      palette.goldShade,
+    );
+    oval(ctx, cx, cy - 18.5, 1.2, 1.2, palette.soot);
+    stroke(
+      ctx,
+      [
+        [cx + 6, cy - 7],
+        [cx + 9, cy - 7],
+        [cx + 9, cy - 5.5],
+      ],
+      palette.soot,
+      1,
+    );
+    for (const side of [-1, 1]) {
+      oval(ctx, cx + side * 10, cy - 2, 1.8, 2, palette.cream);
+      oval(ctx, cx + side * 10, cy - 3.5, 1.6, 0.6, palette.tea);
+    }
+    smoke(ctx, cx, cy - 19, t, 10);
   }
 
   // A little sign above it all.
-  const sign = at(prop.x + 0.5, prop.y + 0.5, kind === 2 ? 50 : 42);
+  const sign = at(prop.x + 0.5, prop.y + 0.5, 42);
   onPlane(ctx, sign, () =>
     signBoard(ctx, CART_KINDS[kind].toUpperCase(), 30, 9, {
       board: palette.board,
