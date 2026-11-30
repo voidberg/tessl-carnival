@@ -3,27 +3,32 @@ import { theme } from '../carnival';
 const { colors } = theme;
 
 /**
- * The midway map's daytime palette. Tent reds, creams and golds come from the
- * carnival theme; the sky, grass, paths and other scenery shades only the map
+ * The midway map's winter palette. Tent reds, creams and golds, the snow on
+ * hedges and trees and their evergreen come from the carnival theme; the sky,
+ * the snowy ground, the trodden paths and other scenery shades only the map
  * uses live here.
  */
 export const palette = {
-  sky: '#38b4e6',
-  skyHigh: '#1f9bd6',
-  cloud: '#bfeafc',
-  cloudShade: '#94d8f4',
-  haze: '#5fc3b8',
+  sky: '#d4e2ef',
+  skyHigh: '#8fb2d4',
+  cloud: '#f2f6fb',
+  cloudShade: '#c3d1e0',
+  haze: '#b9cbdd',
 
-  grass: '#a5c43a',
-  grassDark: '#8aab2a',
-  grassEdge: '#7a9a22',
-  grassLight: '#b6d24c',
-  path: '#f3e28e',
-  pathShade: '#e2cd70',
-  hedge: '#6f9a2c',
-  hedgeDark: '#5a8122',
-  hedgeLight: '#86b236',
-  shadow: 'rgba(60, 90, 10, 0.28)',
+  // Fresh snow, shaded soft blue-grey.
+  snow: '#e2eaf3',
+  snowShade: '#c4d2e1',
+  snowEdge: '#adbfd3',
+  snowLight: '#eef3f9',
+  // Trodden, packed snow: a little darker and warmer than the fresh snow.
+  path: '#d9cfbf',
+  pathShade: '#c4b8a4',
+  // Evergreen under a layer of snow.
+  hedge: colors.pine,
+  hedgeDark: '#143f2c',
+  hedgeLight: '#2c7352',
+  hedgeSnow: colors.snow,
+  shadow: 'rgba(40, 70, 120, 0.26)',
 
   red: colors.stripeA,
   redShade: '#b8283a',
